@@ -1,0 +1,49 @@
+# ==============================================================================
+# Dados reais locais (NUNCA versionar no GitHub — LGPD / confidencialidade)
+# ==============================================================================
+
+# Configurações reais de produtos SUSEP e protótipos com dados reais
+documentacao/referencias/*
+!documentacao/referencias/.gitkeep
+!documentacao/referencias/README.md
+
+# Catálogos reais de ERP e documentos de beneficiários em requisitos
+documentacao/requisitos/*.txt
+documentacao/requisitos/*.json
+documentacao/requisitos/*.csv
+documentacao/requisitos/*.xlsx
+
+# Bundle gerado localmente por `node scripts/sync-dados.js` com os dados reais
+src/js/local-data.js
+
+# Exports manuais gerados pela interface
+*.export.json
+portfolio-*.json
+
+# ==============================================================================
+# Segredos, credenciais e ambiente local
+# ==============================================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+credentials*.json
+secrets*.json
+
+# ==============================================================================
+# Dependências, logs, sistema operacional e editores
+# ==============================================================================
+node_modules/
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*.local
+.idea/
+*.swp
+*.tmp

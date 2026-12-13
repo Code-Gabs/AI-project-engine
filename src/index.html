@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motor de Produto SUSEP · Visualizador de Regras &amp; Auditoria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- TOP STICKY APPLICATION BAR                                            -->
+  <!-- ===================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Motor de Produto SUSEP</h1>
+            <span id="header-status-badge" class="badge badge-ok">
+              <span class="pulse-dot"></span>Ativo
+            </span>
+            <span id="header-portfolio-badge" class="badge badge-primary mono">1 produto</span>
+          </div>
+          <p id="header-subtitle" class="brand-subtitle"></p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="control-group">
+          <label for="susep-select" class="control-label">Produto SUSEP</label>
+          <select id="susep-select" class="select-input"></select>
+        </div>
+        <div class="control-group">
+          <label for="erp-select" class="control-label">Filtro de Produto</label>
+          <select id="erp-select" class="select-input"></select>
+        </div>
+        <div class="control-group">
+          <span class="control-label">&nbsp;</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button id="btn-quick-import" class="btn btn-primary" title="Carregar arquivos JSON do motor">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Importar JSON
+            </button>
+            <button id="btn-theme-toggle" class="btn btn-icon" title="Alternar tema claro/escuro" aria-label="Alternar tema">
+              <svg id="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <svg id="icon-sun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+
+    <!-- =================================================================== -->
+    <!-- PORTFOLIO SWITCHER BAR (MULTI-PRODUCT READY)                        -->
+    <!-- =================================================================== -->
+    <section id="portfolio-bar" class="portfolio-bar" aria-label="Portfólio de produtos SUSEP carregados"></section>
+
+    <!-- =================================================================== -->
+    <!-- NAVIGATION TABS                                                     -->
+    <!-- =================================================================== -->
+    <nav class="tabs-nav" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="portfolio" class="tab-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+        Portfólio de Produtos
+        <span id="tab-count-portfolio" class="tab-count">0</span>
+      </button>
+      <button role="tab" aria-selected="false" data-tab="dashboard" class="tab-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Visão do Produto &amp; Auditoria
+        <span id="tab-count-audit" class="tab-count">0</span>
+      </button>
+      <button role="tab" aria-selected="false" data-tab="flow" class="tab-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Esteira &amp; Prazos
+        <span id="tab-count-steps" class="tab-count">0</span>
+      </button>
+      <button role="tab" aria-selected="false" data-tab="docs" class="tab-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Documentos por Cobertura
+        <span id="tab-count-docs" class="tab-count">0</span>
+      </button>
+      <button role="tab" aria-selected="false" data-tab="benef-docs" class="tab-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Documentos Automáticos Pagamento Beneficiários
+        <span id="tab-count-benef-docs" class="tab-count">0</span>
+      </button>
+      <button role="tab" aria-selected="false" data-tab="rules" class="tab-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Regras Gerais, Motivos Recusa &amp; Status
+        <span id="tab-count-rules" class="tab-count">0</span>
+      </button>
+      <button role="tab" aria-selected="false" data-tab="comms" class="tab-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Routingkeys de Comunicação/Email
+        <span id="tab-count-comms" class="tab-count">0</span>
+      </button>
+      <button role="tab" aria-selected="false" data-tab="import" class="tab-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        Importar &amp; Catálogo de Produtos
+        <span id="tab-count-erp" class="tab-count">342</span>
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- TAB 0: PORTFÓLIO DE PRODUTOS (MULTI-PRODUTO)                        -->
+    <!-- =================================================================== -->
+    <section id="panel-portfolio" class="stack">
+      <div id="portfolio-kpi-grid" class="grid-kpi"></div>
+
+      <!-- Busca Global Transversal -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Busca Global no Portfólio</h2>
+            <p class="card-subtitle">Encontre rapidamente em quais produtos SUSEP aparece um código de produto, cobertura, documento, regra ou tipo de vistoria (ex.: <code class="mono">317</code>, <code class="mono">FUNCAP</code>, <code class="mono">ÓBITO</code>, <code class="mono">Vistoria RCF</code>)</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="portfolio-global-search" type="text" class="text-input" placeholder="Buscar em todos os produtos SUSEP..." style="width:290px" />
+            <button id="btn-clear-global-search" type="button" class="btn btn-sm hidden">Limpar</button>
+          </div>
+        </div>
+        <div id="portfolio-search-results"></div>
+      </div>
+
+      <!-- Tabela Executiva de Produtos -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Comparativo de Produtos SUSEP Carregados</h2>
+            <p class="card-subtitle">Clique em qualquer produto para abrir sua Visão do Produto, Coberturas, Esteira e Documentos</p>
+          </div>
+          <span id="portfolio-sync-badge" class="badge badge-muted mono"></span>
+        </div>
+        <div id="portfolio-table-wrap" class="table-wrap"></div>
+      </div>
+
+      <!-- Distribuição por Ramo (largura total para leitura confortável) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Distribuição por Ramo</h2>
+            <p class="card-subtitle">Resumo por ramo SUSEP: quantidade de Produtos SUSEP, Produtos vinculados e Coberturas mapeadas</p>
+          </div>
+          <span id="portfolio-branch-count" class="badge badge-primary mono"></span>
+        </div>
+        <div id="portfolio-branch-list" class="branch-dist-grid"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: VISÃO DO PRODUTO & AUDITORIA                                 -->
+    <!-- =================================================================== -->
+    <section id="panel-dashboard" class="stack hidden">
+      <div id="kpi-grid" class="grid-kpi"></div>
+
+      <div class="grid-main">
+        <!-- Left 2 columns -->
+        <div class="stack">
+          <!-- Ficha Técnica -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Ficha Técnica do Produto SUSEP</h2>
+                <p class="card-subtitle">Identificação regulatória, ramo, tipo de vistoria e produtos vinculados</p>
+              </div>
+              <span id="meta-updated" class="badge badge-muted mono"></span>
+            </div>
+            <div id="product-facts" class="facts-grid"></div>
+            <div id="linked-erps-strip" class="linked-products-box"></div>
+          </div>
+
+          <!-- Tipos de Beneficiário do Produto (beneficiaryTypes) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Tipos de Beneficiário do Produto</h2>
+                <p class="card-subtitle">Perfis de beneficiários autorizados nas coberturas e estipulante automático vinculado</p>
+              </div>
+              <span id="beneficiary-types-badge" class="badge badge-primary mono"></span>
+            </div>
+            <div id="beneficiary-types-box" class="stack" style="gap:10px"></div>
+          </div>
+
+          <!-- Coberturas Configuradas no Produto -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Coberturas Configuradas no Produto</h2>
+                <p class="card-subtitle">Coberturas diferenciadas por Tipo de Causa, com documentação, prazos, vistoria e vinculação de produtos</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <div class="mode-toggle" role="group" aria-label="Modo de visualização das coberturas">
+                  <button id="cov-view-by-coverage" type="button" class="active">Por Cobertura</button>
+                  <button id="cov-view-by-erp" type="button">Comparar por Produto</button>
+                </div>
+                <span id="parity-badge" class="badge"></span>
+              </div>
+            </div>
+            <div id="parity-diffs-box"></div>
+            <div id="parity-table"></div>
+          </div>
+
+          <!-- Gráfico de Documentos -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Volume de Documentos por Cobertura × Tipo de Causa</h2>
+                <p class="card-subtitle">Distribuição por responsável — clique em uma cobertura para ver sua lista de documentos</p>
+              </div>
+              <div class="legend-row">
+                <span><i class="legend-dot" style="background:var(--primary)"></i>Segurado</span>
+                <span><i class="legend-dot" style="background:var(--teal)"></i>Interno / Estipulante</span>
+                <span><i class="legend-dot" style="background:var(--violet)"></i>Beneficiário</span>
+              </div>
+            </div>
+            <div class="svg-scroll">
+              <svg id="docs-chart-svg" style="width:100%;min-width:560px;height:auto" role="img" aria-label="Gráfico de documentos por cobertura"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 1 column: Auditoria -->
+        <aside class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Auditoria Automática</h2>
+              <p class="card-subtitle">Análise estrutural e qualidade do cadastro</p>
+            </div>
+            <span id="audit-count" class="badge mono"></span>
+          </div>
+          <div id="audit-health" class="health-banner"></div>
+          <div id="audit-list" class="stack" style="gap:10px"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: ESTEIRA & PRAZOS                                             -->
+    <!-- =================================================================== -->
+    <section id="panel-flow" class="stack hidden">
+      <div class="card" style="padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <label for="flow-cov-select" style="font-size:12.5px;font-weight:700;color:var(--text-primary)">Cobertura × Tipo de Causa:</label>
+          <select id="flow-cov-select" class="select-input" style="max-width:440px"></select>
+        </div>
+        <div id="flow-cov-pills" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      </div>
+
+      <div class="grid-main">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Fluxo da Esteira de Sinistro</h2>
+              <p class="card-subtitle">Etapas na ordem oficial de execução. Clique em qualquer etapa para inspecionar SLA e regras.</p>
+            </div>
+            <div class="legend-row">
+              <span><i class="legend-dot" style="background:var(--primary)"></i>Pré-Regulação</span>
+              <span><i class="legend-dot" style="background:var(--teal)"></i>Regulação</span>
+              <span><i class="legend-dot" style="background:var(--warn)"></i>Fora de ordem no cadastro</span>
+            </div>
+          </div>
+          <div class="svg-scroll">
+            <svg id="flow-svg" style="width:100%;min-width:760px;height:auto;user-select:none" role="img" aria-label="Diagrama da esteira de regulação"></svg>
+          </div>
+        </div>
+
+        <aside class="card">
+          <div id="step-inspector" class="stack" style="gap:14px"></div>
+        </aside>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Linha do Tempo: Prazos Regulatórios &amp; Reiterações</h2>
+            <p class="card-subtitle">Distribuição em dias a partir da abertura (D+0) até o prazo regulatório total</p>
+          </div>
+          <div id="timeline-summary" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        </div>
+        <div class="svg-scroll">
+          <svg id="timeline-svg" style="width:100%;min-width:740px;height:auto" role="img" aria-label="Linha do tempo de reiterações"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: DOCUMENTOS POR COBERTURA                                     -->
+    <!-- =================================================================== -->
+    <section id="panel-docs" class="stack hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Documentos por Cobertura</h2>
+            <p class="card-subtitle">Relação de cada cobertura (e seu tipo de causa) com sua lista de documentos, responsável e obrigatoriedade</p>
+          </div>
+          <div class="mode-toggle" role="group" aria-label="Modo de visualização dos documentos">
+            <button id="docs-mode-by-cov" type="button" class="active">Por Cobertura</button>
+            <button id="docs-mode-matrix" type="button">Matriz Comparativa</button>
+          </div>
+        </div>
+
+        <div class="docs-toolbar">
+          <select id="doc-cov-filter" class="select-input" style="max-width:340px">
+            <option value="all">Todas as coberturas</option>
+          </select>
+          <input id="doc-search" type="text" class="text-input" placeholder="Buscar documento, código ou produto..." style="width:260px" />
+          <select id="doc-filter" class="select-input" style="max-width:200px">
+            <option value="all">Todos os responsáveis</option>
+            <option value="insured">Segurado</option>
+            <option value="beneficiary">Beneficiário</option>
+            <option value="internal">Interno / Estipulante</option>
+          </select>
+          <select id="doc-req-filter" class="select-input" style="max-width:190px">
+            <option value="all">Todas as exigências</option>
+            <option value="required">Apenas Obrigatórios</option>
+            <option value="validation">Exige Validação</option>
+          </select>
+        </div>
+
+        <div id="doc-matrix-summary" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"></div>
+
+        <!-- Visão Principal: Cobertura -> Lista de Documentos -->
+        <div id="doc-by-coverage-list" class="stack" style="gap:14px"></div>
+
+        <!-- Visão Opcional: Matriz Comparativa -->
+        <div id="doc-matrix-wrap" class="table-wrap hidden">
+          <table id="doc-matrix-table" class="data-table"></table>
+        </div>
+      </div>
+
+      <!-- Documentos Dispensados para o Beneficiário (removeBeneficiaryDocumentsErpIds) -->
+      <div id="removed-beneficiary-docs-card" class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Documentos Dispensados para o Beneficiário</h2>
+            <p class="card-subtitle">Lista de documentos ERP removidos da exigência do beneficiário por cobertura</p>
+          </div>
+          <span id="removed-beneficiary-docs-badge" class="badge badge-muted mono"></span>
+        </div>
+        <div id="removed-beneficiary-docs-box" class="stack" style="gap:12px"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3B: DOCUMENTOS AUTOMÁTICOS PAGAMENTO BENEFICIÁRIOS              -->
+    <!-- =================================================================== -->
+    <section id="panel-benef-docs" class="stack hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Documentos Automáticos Pagamento Beneficiários</h2>
+            <p class="card-subtitle">Documentação automática exigida no pagamento a beneficiários e herdeiros por cobertura e grau de parentesco</p>
+          </div>
+          <div class="mode-toggle" role="group" aria-label="Modo de visualização dos documentos automáticos de beneficiários">
+            <button id="benef-docs-mode-by-cov" type="button" class="active">Por Cobertura</button>
+            <button id="benef-docs-mode-by-rel" type="button">Por Parentesco</button>
+          </div>
+        </div>
+
+        <div class="docs-toolbar">
+          <select id="benef-doc-cov-filter" class="select-input" style="max-width:340px">
+            <option value="all">Todas as coberturas</option>
+          </select>
+          <select id="benef-doc-rel-filter" class="select-input" style="max-width:210px">
+            <option value="all">Todos os parentescos</option>
+          </select>
+          <input id="benef-doc-search" type="text" class="text-input" placeholder="Buscar documento, código, parentesco ou produto..." style="width:290px" />
+        </div>
+
+        <div id="benef-doc-summary" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"></div>
+
+        <!-- Visão Principal: Por Cobertura -> Parentesco -> Documentos -->
+        <div id="benef-docs-by-cov-list" class="stack" style="gap:14px"></div>
+
+        <!-- Visão Secundária: Consolidado por Parentesco -->
+        <div id="benef-docs-by-rel-list" class="stack hidden" style="gap:14px"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: REGRAS GERAIS, MOTIVOS RECUSA & STATUS                       -->
+    <!-- =================================================================== -->
+    <section id="panel-rules" class="stack hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Condições da Apólice &amp; Estipulante</h2>
+              <p class="card-subtitle">Carência, franquia, prescrição, tipo de vistoria e beneficiário automático por cobertura</p>
+            </div>
+          </div>
+          <div id="policy-conditions-box" class="stack" style="gap:10px"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Motivos de Recusa / Cancelamento Automático</h2>
+              <p class="card-subtitle">Mensagens padrão de recusa e códigos de follow-up configurados</p>
+            </div>
+            <span id="refused-count-badge" class="badge badge-muted mono"></span>
+          </div>
+          <div id="refused-reasons-box" class="stack" style="gap:10px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Elegibilidades Globais do Produto</h2>
+            <p class="card-subtitle">Status, tipos de follow-up, movimentações e classificações de causa permitidas</p>
+          </div>
+          <input id="allowed-id-search" type="text" class="text-input mono" placeholder="Verificar código (ex: 848)..." style="width:210px" />
+        </div>
+        <div id="allowed-ids-box" class="grid-2" style="gap:16px"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: ROUTINGKEYS DE COMUNICAÇÃO/EMAIL                             -->
+    <!-- =================================================================== -->
+    <section id="panel-comms" class="stack hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Routingkeys de Comunicação/Email</h2>
+            <p class="card-subtitle">Todas as chaves de roteamento, assuntos de e-mail, tenants e destinatários configurados em todas as coberturas e produtos</p>
+          </div>
+          <div class="mode-toggle" role="group" aria-label="Modo de visualização das routing keys">
+            <button id="comms-mode-by-cov" type="button" class="active">Por Cobertura</button>
+            <button id="comms-mode-by-profile" type="button">Por Configuração</button>
+          </div>
+        </div>
+
+        <div class="docs-toolbar">
+          <select id="comms-cov-filter" class="select-input" style="max-width:340px">
+            <option value="all">Todas as coberturas</option>
+          </select>
+          <input id="comms-search" type="text" class="text-input" placeholder="Buscar routing key, assunto, tenant ou e-mail..." style="width:290px" />
+          <select id="comms-type-filter" class="select-input" style="max-width:225px">
+            <option value="all">Todos os eventos</option>
+            <option value="with-title">Com assunto de e-mail</option>
+            <option value="with-contacts">Com destinatários cadastrados</option>
+            <option value="duplicates">Apenas duplicadas no cadastro</option>
+          </select>
+        </div>
+
+        <div id="comms-summary" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"></div>
+
+        <!-- Visão Principal: Por Cobertura (com variações por ERP) -->
+        <div id="comms-by-coverage-list" class="stack" style="gap:14px"></div>
+
+        <!-- Visão Secundária: Agrupado por Configuração -->
+        <div id="comms-by-profile-list" class="stack hidden" style="gap:14px"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: IMPORTAR DADOS & CATÁLOGO ERP                                -->
+    <!-- =================================================================== -->
+    <section id="panel-import" class="stack hidden">
+      <div class="grid-main">
+        <!-- Left 2 cols: Import Products -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Importar Configurações de Produto (JSON / MongoDB)</h2>
+              <p class="card-subtitle">Arraste um ou vários arquivos <code class="mono">.json</code> / <code class="mono">.txt</code> ou cole abaixo. Suporta formato nativo do MongoDB.</p>
+            </div>
+            <div class="mode-toggle" role="group" aria-label="Modo de importação">
+              <button id="mode-append" type="button" class="active">Adicionar ao portfólio</button>
+              <button id="mode-replace" type="button">Substituir tudo</button>
+            </div>
+          </div>
+
+          <label id="dropzone" class="dropzone" for="file-upload">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span class="dropzone-title">Clique para selecionar ou arraste múltiplos arquivos de produto aqui</span>
+            <span class="dropzone-sub">Aceita arquivos .json e .txt (1 produto, array ou múltiplos documentos concatenados)</span>
+            <input id="file-upload" type="file" accept=".json,.txt" multiple class="hidden" />
+          </label>
+
+          <div id="import-msg" class="hidden" style="margin-top:12px"></div>
+
+          <div style="margin-top:14px">
+            <label for="import-textarea" class="control-label" style="display:block;margin-bottom:6px">Ou cole o JSON diretamente:</label>
+            <textarea id="import-textarea" rows="11" spellcheck="false" class="textarea-input" placeholder="Cole aqui 1 ou vários documentos do motor de produto (MongoDB Extended JSON ou JSON padrão)..."></textarea>
+          </div>
+
+          <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button id="btn-load-sample" class="btn">Restaurar Exemplo Inicial</button>
+              <button id="btn-export-json" class="btn">Exportar Portfólio (.json)</button>
+            </div>
+            <button id="btn-parse-json" class="btn btn-primary">Processar JSON</button>
+          </div>
+        </div>
+
+        <!-- Right 1 col: Catálogo ERP + Catálogo de Nomes (personCode) -->
+        <div class="stack">
+          <aside class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Catálogo de Produtos</h2>
+                <p id="erp-catalog-sub" class="card-subtitle">Catálogo de produtos pré-carregado</p>
+              </div>
+              <label class="btn btn-sm" style="cursor:pointer" title="Importar lista paginada no formato lista-nomes-produtos.txt">
+                Importar Lista
+                <input id="erp-file-upload" type="file" accept=".json,.txt" class="hidden" />
+              </label>
+            </div>
+
+            <div style="display:flex;gap:6px;margin-bottom:10px">
+              <input id="erp-search" type="text" class="text-input" placeholder="Filtrar por código ou nome do produto..." style="flex:1" />
+              <button id="btn-erp-only-active" class="btn btn-sm" title="Mostrar apenas produtos do SUSEP atual">Só do produto</button>
+            </div>
+
+            <div id="erp-names-form" class="erp-list-scroll"></div>
+
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle);display:flex;gap:6px">
+              <input id="new-erp-code" type="text" class="text-input mono" placeholder="Cód." style="width:74px" />
+              <input id="new-erp-name" type="text" class="text-input" placeholder="Novo nome de produto..." style="flex:1" />
+              <button id="btn-add-erp" class="btn btn-primary btn-sm">Salvar</button>
+            </div>
+          </aside>
+
+          <aside class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Catálogo de Nomes (Estipulante / Pessoa)</h2>
+                <p class="card-subtitle">Mapeia cada código de pessoa para exibir o Nome em todas as telas</p>
+              </div>
+              <span id="person-catalog-badge" class="badge badge-muted mono">0 mapeado(s)</span>
+            </div>
+
+            <div id="person-catalog-list" class="erp-list-scroll" style="max-height:220px"></div>
+
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle);display:flex;gap:6px">
+              <input id="new-person-code" type="text" class="text-input mono" placeholder="Cód." style="width:92px" />
+              <input id="new-person-name" type="text" class="text-input" placeholder="Nome da pessoa / estipulante..." style="flex:1" />
+              <button id="btn-add-person" class="btn btn-primary btn-sm">Salvar</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts clássicos em ordem para funcionar 100% via file:// e HTTP -->
+  <script src="./js/erp-catalog.js"></script>
+  <script src="./js/sample-data.js"></script>
+  <!-- Bundle local opcional gerado por scripts/sync-dados.js (ignorado no .gitignore) -->
+  <script src="./js/local-data.js" onerror="window.MotorApp = window.MotorApp || {};"></script>
+  <script src="./js/parser.js"></script>
+  <script src="./js/audit.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

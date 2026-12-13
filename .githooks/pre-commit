@@ -1,0 +1,3 @@
+#!/bin/sh
+# Hook pre-commit de segurança: bloqueia commit com dados sensíveis, PII ou arquivos locais proibidos.
+node scripts/verificar-seguranca.js --staged
